@@ -1,4 +1,5 @@
-import { Controller, Post, Body, UseGuards, Get, Req } from '@nestjs/common';
+import { Controller, Post, Body, UseGuards, Get, Req, Query } from '@nestjs/common';
+import { AuthGuard } from '@nestjs/passport';
 import { AuthService } from './auth.service';
 import { JwtGuard } from './jwt.guard';
 import { ApiTags, ApiOperation, ApiResponse, ApiBody, ApiBearerAuth } from '@nestjs/swagger';
@@ -32,6 +33,21 @@ export class AuthController {
     @ApiResponse({ status: 200, description: 'User profile retrieved successfully.' })
     async getProfile(@Req() req) {
       return await this.authService.me(req.user.sub);
+    }
+
+    @Get('google')
+    @UseGuards(AuthGuard('google'))
+    @ApiOperation({ summary: 'Redirect to Google for authentication' })
+    async googleAuth() {
+      // Redirect handled by passport
+    }
+
+    @Get('google/callback')
+    @UseGuards(AuthGuard('google'))
+    @ApiOperation({ summary: 'Google OAuth callback' })
+    async googleAuthRedirect(@Req() req) {
+      const email = req.user?.email;
+      return await this.authService.loginWithOAuth(email);
     }
   
 

@@ -77,4 +77,27 @@ export class AuthService {
     }
     return user;
 }
+
+  async findOrCreateOAuthUser(email: string) {
+    let user = await this.prisma.user.findUnique({ where: { email } });
+    if (user) return user;
+
+    user = await this.prisma.user.create({
+      data: {
+        email,
+        passwordHash: null,
+        authProvider: 'GOOGLE',
+        emailVerified: true,
+      } as any,
+    });
+
+    return user;
+  }
+
+  async loginWithOAuth(email: string) {
+    const user = await this.findOrCreateOAuthUser(email);
+    const payload = { sub: user.id };
+    const token = this.jwtService.sign(payload);
+    return { token };
+  }
 }
